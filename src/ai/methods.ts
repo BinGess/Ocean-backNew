@@ -1,0 +1,55 @@
+// Keep method names and card labels in sync with Flutter DeepAnalysisResult.
+export const methods = {
+  selfCompassion: {
+    agent: 'DEEP_ANALYSIS',
+    title: '自我关怀与滋养',
+    label: 'Self-Compassion & Savoring',
+    theory: '源自自我关怀与正向心理学',
+    overview: '难受时，陪你停止自我攻击；美好时，帮你把这份好放大、留住。',
+    observedLabel: '你对自己说的话',
+    truthLabel: '但其实',
+    kind: 'self_kindness',
+  },
+  cognitiveReframe: {
+    agent: 'DEEP_CBT',
+    title: '想法校准',
+    label: 'CBT',
+    theory: '源自经典认知行为学派',
+    overview: '帮助你把事实与脑中迅速出现的判断分开，减少被“我不行”这样的结论拖走。',
+    observedLabel: '你脑中的结论',
+    truthLabel: '事实是',
+    kind: 'thought_check',
+  },
+  releaseControl: {
+    agent: 'DEEP_ACT',
+    title: '放下控制',
+    label: 'ACT',
+    theory: '源自第三波认知行为疗法',
+    overview: '帮助你不再急着解决每一个念头，在无法确定时也能先回到当下。',
+    observedLabel: '缠着你的念头',
+    truthLabel: '松开一点看',
+    kind: 'defusion',
+  },
+  boundarySupport: {
+    agent: 'DEEP_DBT',
+    title: '稳住情绪',
+    label: 'DBT',
+    theory: '源自第三波认知行为疗法',
+    overview: '帮助你先降低情绪强度，再用清楚、稳定的方式表达边界。',
+    observedLabel: '上头那一刻',
+    truthLabel: '这股情绪在说',
+    kind: 'steady_express',
+  },
+  gentleRecovery: {
+    agent: 'DEEP_BA',
+    title: '慢慢带回自己',
+    label: 'Behavioral Activation',
+    theory: '源自行为主义与 CBT 干预传统',
+    overview: '帮助你从微小行动重新接回节律、感受和生活里的恢复感。',
+    observedLabel: '最近的信号',
+    truthLabel: '这其实说明',
+    kind: 'tiny_recharge',
+  },
+} as const;
+
+export type Method = keyof typeof methods;

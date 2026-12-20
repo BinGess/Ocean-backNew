@@ -260,3 +260,18 @@ model SyncChange {
   @@unique([userId, revision])
   @@index([userId, revision])
 }
+
+model AiGuest {
+  digest    String   @id
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model AiRateLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

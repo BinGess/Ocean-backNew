@@ -21,10 +21,10 @@ export function validateEnv(config: Record<string, unknown>) {
   const accessSecret = String(env.JWT_ACCESS_SECRET ?? '');
   const refreshSecret = String(env.JWT_REFRESH_SECRET ?? '');
   if (nodeEnv === 'production') {
-    if (accessSecret.length < 32) {
+    if (!config.JWT_ACCESS_SECRET || accessSecret.length < 32) {
       throw new Error('JWT_ACCESS_SECRET must be at least 32 characters in production');
     }
-    if (refreshSecret.length < 32) {
+    if (!config.JWT_REFRESH_SECRET || refreshSecret.length < 32) {
       throw new Error('JWT_REFRESH_SECRET must be at least 32 characters in production');
     }
   }

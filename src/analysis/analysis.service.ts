@@ -504,7 +504,7 @@ export class AnalysisService {
     return feelings
       .filter((f): f is Record<string, unknown> => f !== null && typeof f === 'object')
       .map((f) => ({
-        label: String(f['label'] ?? '').trim(),
+        label: String(f['label'] ?? f['feeling'] ?? '').trim(),
         intensity: typeof f['intensity'] === 'number' ? f['intensity'] : null,
       }))
       .filter((f) => f.label.length > 0);

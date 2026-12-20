@@ -105,3 +105,7 @@ npm run prisma:migrate -- --name describe_change
 - `GET /sync/pull?cursor=<revision>` returns changes after the cursor.
 
 Conflict behavior is last-write-wins using the client's update timestamp. Deletes are kept as tombstones in incremental pull responses but omitted from snapshots.
+
+## AI analysis
+
+See [瞬记 AI 联调说明](docs/AI_INTEGRATION.md) for AI authentication, Coze configuration, weekly letters and example trend responses.

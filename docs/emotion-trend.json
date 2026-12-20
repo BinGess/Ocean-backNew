@@ -1,0 +1,114 @@
+{
+  "period": {
+    "start": "2026-05-07",
+    "end": "2026-05-09",
+    "granularity": "day"
+  },
+  "top_moods": [
+    "平静",
+    "开心"
+  ],
+  "top_needs": [
+    "休息"
+  ],
+  "mood_trend": [
+    {
+      "period_label": "5/7",
+      "period_start": "2026-05-07",
+      "total_records": 1,
+      "data": [
+        {
+          "label": "平静",
+          "count": 1,
+          "percentage": 100,
+          "avg_intensity": 4
+        }
+      ]
+    },
+    {
+      "period_label": "5/8",
+      "period_start": "2026-05-08",
+      "total_records": 0,
+      "data": []
+    },
+    {
+      "period_label": "5/9",
+      "period_start": "2026-05-09",
+      "total_records": 1,
+      "data": [
+        {
+          "label": "平静",
+          "count": 1,
+          "percentage": 100,
+          "avg_intensity": null
+        },
+        {
+          "label": "开心",
+          "count": 1,
+          "percentage": 100,
+          "avg_intensity": null
+        }
+      ]
+    }
+  ],
+  "need_trend": [
+    {
+      "period_label": "5/7",
+      "period_start": "2026-05-07",
+      "total_records": 1,
+      "data": [
+        {
+          "label": "休息",
+          "count": 1,
+          "percentage": 100
+        }
+      ]
+    },
+    {
+      "period_label": "5/8",
+      "period_start": "2026-05-08",
+      "total_records": 0,
+      "data": []
+    },
+    {
+      "period_label": "5/9",
+      "period_start": "2026-05-09",
+      "total_records": 1,
+      "data": [
+        {
+          "label": "休息",
+          "count": 1,
+          "percentage": 100
+        }
+      ]
+    }
+  ],
+  "peak_time_trend": [
+    {
+      "period_label": "5/7",
+      "period_start": "2026-05-07",
+      "peak_bucket": "早上",
+      "top_hours": [
+        8
+      ]
+    },
+    {
+      "period_label": "5/9",
+      "period_start": "2026-05-09",
+      "peak_bucket": "下午",
+      "top_hours": [
+        12
+      ]
+    }
+  ],
+  "summary": {
+    "dominant_mood": "平静",
+    "dominant_mood_weeks": 2,
+    "total_weeks": 3,
+    "longest_mood_streak": {
+      "label": "平静",
+      "streak_periods": 1,
+      "streak_start": "2026-05-07"
+    }
+  }
+}

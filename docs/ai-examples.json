@@ -1,0 +1,82 @@
+{
+  "nvc": {
+    "request": {
+      "transcription": "傍晚散步了十分钟。"
+    },
+    "response": {
+      "observation": "傍晚散步了十分钟。",
+      "feelings": [
+        {
+          "feeling": "平静",
+          "intensity": 4
+        }
+      ],
+      "needs": [
+        {
+          "need": "休息",
+          "reason": "想放松一下"
+        }
+      ],
+      "request": null,
+      "insight": null,
+      "recommendedMethod": "gentleRecovery",
+      "analyzedAt": "2026-12-20T00:46:49.499Z"
+    }
+  },
+  "daily-summary": {
+    "request": {
+      "date": "2026-05-07",
+      "records": [
+        {
+          "recordTime": "08:00",
+          "content": "看了会儿书。"
+        },
+        {
+          "recordTime": "18:00",
+          "content": "傍晚散步了十分钟。"
+        }
+      ]
+    },
+    "response": {
+      "date": "2026-05-07",
+      "mood_word": "放松",
+      "one_sentence": "散步让今天的节奏慢了下来。",
+      "score": 8,
+      "record_count": 2,
+      "generated_at": "2026-12-20T00:46:49.505Z",
+      "user_overridden": false
+    }
+  },
+  "deep-analysis": {
+    "request": {
+      "methodType": "gentleRecovery",
+      "transcription": "傍晚散步了十分钟。"
+    },
+    "response": {
+      "type": "gentleRecovery",
+      "title": "慢慢带回自己",
+      "methodLabel": "Behavioral Activation",
+      "theorySource": "源自行为主义与 CBT 干预传统",
+      "overview": "帮助你从微小行动重新接回节律、感受和生活里的恢复感。",
+      "stuckPoint": "最近总是忙到很晚",
+      "groundedUnderstanding": "你在给自己留时间。",
+      "oneSmallStep": "明天也留十分钟散步。",
+      "steadySentence": "我可以慢一点。",
+      "analyzedAt": "2026-12-20T00:46:49.509Z",
+      "face": null,
+      "enoughSignal": true,
+      "resonance": "这段散步的时间很难得。",
+      "emotions": [
+        {
+          "name": "平静",
+          "intensity": 70
+        }
+      ],
+      "observedValue": "最近总是忙到很晚",
+      "truthValue": "你也需要休息",
+      "observedLabel": "最近的信号",
+      "truthLabel": "这其实说明",
+      "microActionKind": "tiny_recharge"
+    }
+  }
+}

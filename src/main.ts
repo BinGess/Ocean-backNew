@@ -13,6 +13,10 @@ async function bootstrap() {
     bufferLogs: true,
   });
 
+  const trustedProxies = process.env.TRUSTED_PROXY_CIDRS?.split(',').map(value => value.trim()).filter(Boolean);
+  if (trustedProxies?.length) {
+    app.getHttpAdapter().getInstance().set('trust proxy', trustedProxies);
+  }
   app.use(helmet());
   app.enableCors();
   app.use((req: Request, res: Response, next: NextFunction) => {
@@ -61,7 +65,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document);
 
-  await app.listen(Number(process.env.PORT ?? 3000), '0.0.0.0');
+  await app.listen(Number(process.env.PORT ?? 3000), process.env.LISTEN_HOST ?? '0.0.0.0');
 }
 
 void bootstrap();

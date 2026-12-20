@@ -250,7 +250,7 @@ describe('Ocean API (e2e)', () => {
     expect(listed.body.letters.map((letter: any) => letter.type)).toContain('legacy');
   });
 
-  it('no-ops Sarah weekly generation when the week has fewer than three records', async () => {
+  it('no-ops Sarah weekly generation when the week has no records', async () => {
     const auth = await request(app.getHttpServer())
       .post('/auth/register')
       .send({
@@ -262,28 +262,25 @@ describe('Ocean API (e2e)', () => {
 
     const accessToken = auth.body.accessToken as string;
 
-    await request(app.getHttpServer())
-      .post('/records')
-      .set('Authorization', `Bearer ${accessToken}`)
-      .send({
-        id: 'week-record-1',
-        type: 'journal',
-        transcription: '第一条记录',
-        createdAt: '2026-05-18T08:00:00.000Z',
-        updatedAt: '2026-05-18T08:01:00.000Z',
-      })
-      .expect(201);
+    const url = '/sarah/admin/generate-weekly';
+    const body = {
+      userId: auth.body.user.id,
+      weekStart: '2026-05-18T00:00:00.000Z',
+      weekEnd: '2026-05-24T00:00:00.000Z',
+    };
+    await request(app.getHttpServer()).post(url)
+      .set('Authorization', `Bearer ${accessToken}`).send(body).expect(401);
 
-    const generated = await request(app.getHttpServer())
-      .post('/sarah/letters/generate-weekly')
-      .set('Authorization', `Bearer ${accessToken}`)
-      .send({
-        weekStart: '2026-05-18T00:00:00.000Z',
-        weekEnd: '2026-05-24T00:00:00.000Z',
-      })
-      .expect(200);
-
-    expect(generated.body).toEqual({ letter: null });
+    const previous = process.env.SARAH_INTERNAL_TOKEN;
+    try {
+      process.env.SARAH_INTERNAL_TOKEN = 'test-internal';
+      const generated = await request(app.getHttpServer()).post(url)
+        .set('X-Internal-Token', 'test-internal').send(body).expect(200);
+      expect(generated.body).toEqual({ result: 'skipped_no_records', letter: null });
+    } finally {
+      if (previous === undefined) delete process.env.SARAH_INTERNAL_TOKEN;
+      else process.env.SARAH_INTERNAL_TOKEN = previous;
+    }
   });
 
   it('logs in with SMS verification and restores an Ocean session', async () => {

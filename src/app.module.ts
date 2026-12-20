@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AiModule } from './ai/ai.module';
 import { AnalysisModule } from './analysis/analysis.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
@@ -29,6 +30,7 @@ import { SyncModule } from './sync/sync.module';
     SarahModule,
     SyncModule,
     AnalysisModule,
+    AiModule,
   ],
   controllers: [HealthController],
 })
