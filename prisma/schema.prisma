@@ -66,6 +66,7 @@ model User {
   syncChanges  SyncChange[]
   smsLoginAttempts SmsLoginAttempt[]
   deviceTokens DeviceToken[]
+  comfortRounds SarahComfortRound[]
 }
 
 model SmsLoginAttempt {
@@ -262,10 +263,23 @@ model SyncChange {
 }
 
 model AiGuest {
-  digest    String   @id
-  expiresAt DateTime
+  digest        String   @id
+  expiresAt     DateTime
+  comfortRounds SarahComfortRound[]
 
   @@index([expiresAt])
+}
+
+model SarahComfortRound {
+  key         String   @id
+  round       Int
+  userId      String?
+  guestDigest String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guest       AiGuest? @relation(fields: [guestDigest], references: [digest], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([guestDigest])
 }
 
 model AiRateLimit {

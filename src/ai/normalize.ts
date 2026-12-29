@@ -1,4 +1,5 @@
 import { Method, methods } from './methods';
+import { crisisFlag, mentionsTopic, protection } from './sarah-response';
 
 function text(value: unknown): string | null {
   return typeof value === 'string' ? value.trim() || null : null;
@@ -16,6 +17,7 @@ function tags(raw: unknown, keys: string[]) {
   return Array.from(unique, ([label, item]) => ({ label, item }));
 }
 
+// Legacy /ai/nvc contract: the original six fields, unchanged.
 export function nvc(data: any, transcription: string) {
   const feelings = tags(data.feelings ?? data.感受 ?? data.情绪, ['feeling', 'emotion', 'name', 'label']).map(
     ({ label, item }) => {
@@ -31,6 +33,64 @@ export function nvc(data: any, transcription: string) {
   const requests = data.requests ?? data.请求 ?? data.建议 ?? data.request;
   const method = text(data.recommended_method ?? data.recommendedMethod ?? data.推荐方法);
   return {
+    observation: observation ?? transcription,
+    feelings,
+    needs,
+    request: Array.isArray(requests) ? requests.map(text).filter(Boolean).join('\n') || null : text(requests),
+    insight: text(data.insight ?? data.洞察),
+    recommendedMethod: method && Object.keys(methods).includes(method) ? method : null,
+    analyzedAt: new Date().toISOString(),
+  };
+}
+
+// Legacy /ai/nvc crisis fallback: keep the original response shape and surface the
+// protection copy in `observation` so existing clients can render it.
+export function nvcProtection(topics: string[] = []) {
+  return {
+    observation: protection(topics),
+    feelings: [],
+    needs: [],
+    request: null,
+    insight: null,
+    recommendedMethod: null,
+    analyzedAt: new Date().toISOString(),
+  };
+}
+
+// Sarah 2.0 NVC (explicit /ai/nvc-v2 route): legacy fields plus comfort, narrative and isCrisis.
+export function nvcV2(data: any, transcription: string, topics: string[] = []) {
+  if (crisisFlag(data)) {
+    return {
+      observation: '',
+      feelings: [],
+      needs: [],
+      request: null,
+      insight: null,
+      recommendedMethod: null,
+      comfort: protection(topics),
+      isCrisis: true,
+      analyzedAt: new Date().toISOString(),
+    };
+  }
+  const comfort = text(data.comfort);
+  const narrative = text(data.narrative);
+  const feelings = tags(data.feelings ?? data.感受 ?? data.情绪, ['feeling', 'emotion', 'name', 'label']).map(
+    ({ label, item }) => {
+      const level = Number(item.intensity);
+      return { feeling: label, intensity: [1, 2, 3, 4, 5].includes(level) ? level : 3 };
+    },
+  );
+  const needs = tags(data.needs ?? data.需要 ?? data.需求, ['need', 'name', 'value']).map(
+    ({ label, item }) => ({ need: label, reason: text(item.reason) ?? '' }),
+  );
+  const observation = text(data.observation ?? data.观察 ?? data.事实);
+  if (!observation && !feelings.length && !needs.length) throw Error();
+  const requests = data.requests ?? data.请求 ?? data.建议 ?? data.request;
+  const method = text(data.recommended_method ?? data.recommendedMethod ?? data.推荐方法);
+  return {
+    ...(comfort && !mentionsTopic(comfort, topics) ? { comfort } : {}),
+    ...(narrative && !mentionsTopic(narrative, topics) ? { narrative } : {}),
+    isCrisis: false,
     observation: observation ?? transcription,
     feelings,
     needs,

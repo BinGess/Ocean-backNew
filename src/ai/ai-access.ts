@@ -15,6 +15,9 @@ import { PrismaService } from '../prisma/prisma.service';
 const digest = (token: string) => createHash('sha256').update(token).digest('hex');
 const minute = 60_000;
 
+export type AiIdentity = { userId: string } | { guestDigest: string };
+export type AiRequest = Request & { user: { id: string }; aiIdentity: AiIdentity };
+
 export function tooFrequent() {
   return new HttpException({ code: 'AI_RATE_LIMIT', message: '请求过于频繁，请稍后重试' }, 429);
 }
@@ -51,6 +54,7 @@ export class AiAccess {
     if (!guest || guest.expiresAt.getTime() <= Date.now()) throw new UnauthorizedException();
     await this.consume('guest-ip:' + ip, 10);
     await this.consume('guest:' + id, 3);
+    return id;
   }
 
   async member(id: string) {
@@ -75,13 +79,15 @@ export class AiGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext) {
-    const req = context.switchToHttp().getRequest<Request & { user: { id: string } }>();
+    const req = context.switchToHttp().getRequest<AiRequest>();
     const header = req.headers.authorization;
     if (header?.startsWith('Bearer guest_')) {
-      await this.access.guest(header.slice(7), req.ip ?? 'unknown');
+      const guestDigest = await this.access.guest(header.slice(7), req.ip ?? 'unknown');
+      req.aiIdentity = { guestDigest };
     } else {
       this.jwt.canActivate(context);
       await this.access.member(req.user.id);
+      req.aiIdentity = { userId: req.user.id };
     }
     return true;
   }

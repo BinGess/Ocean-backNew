@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { SarahLetter, SarahLetterType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { weeklyIllustration } from './weekly-illustration';
 import {
   GenerateWeeklyInternalDto,
   PatchSarahLetterDto,
@@ -224,7 +225,7 @@ export class SarahService {
       weekEnd,
       content,
       previewText: this.previewText(content),
-      illustrationIndex: this.randomIllustrationIndex(),
+      illustrationIndex: weeklyIllustration(records) ?? this.randomIllustrationIndex(),
       isRead: false,
       deletedAt: null,
     });

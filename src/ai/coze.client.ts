@@ -8,7 +8,16 @@ import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 
 export type Agent =
-  'NVC' | 'DAILY_SUMMARY' | 'DEEP_ANALYSIS' | 'DEEP_CBT' | 'DEEP_ACT' | 'DEEP_DBT' | 'DEEP_BA';
+  | 'NVC'
+  | 'NVC_V2'
+  | 'SARAH_COMFORT'
+  | 'DAILY_SUMMARY'
+  | 'DAILY_SUMMARY_V2'
+  | 'DEEP_ANALYSIS'
+  | 'DEEP_CBT'
+  | 'DEEP_ACT'
+  | 'DEEP_DBT'
+  | 'DEEP_BA';
 
 function checkEvent(event: any) {
   const code = event.content?.message_end?.code ?? event.error?.code ?? event.code;
