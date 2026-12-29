@@ -11,7 +11,7 @@ Sarah 沿用每周日北京时间 20:00 的定时来信和 `GET /sarah/letters`�
 | 新增 POST /api/v1/ai/guest-token | 无需登录，空对象 | 返回 `guestToken` 和 UTC `expiresAt` |
 | 兼容 POST /api/v1/ai/nvc | `transcription` 非空，最多 12000 字符，不接受其他字段 | 旧版契约：纯文本入参，沿用原 `COZE_NVC` 项目，只返回原六字段 |
 | 新增 POST /api/v1/ai/nvc-v2 | 显式新路由。`transcription` 非空，最多 12000 字符，可选 `style`、`nickname`、`avoidTopics` | Sarah 2.0：JSON 入参，独立 `COZE_NVC_V2` 项目，原六字段外加 `comfort`、`narrative`、`isCrisis` |
-| 新增 POST /api/v1/ai/sarah-comfort | 与 NVC 同样的参数，另需非空 `userReply`（最多 12000 字符）和正整数 `round` | 仅返回 `{"reply":"…"}`，最多两轮 |
+| 新增 POST /api/v1/ai/sarah-comfort | 与 NVC 同样的参数，另需非空 `userReply`（最多 12000 字符）和正整数 `round`，可选 `initialResponse` 和第二轮的 `previousExchange` | 仅返回 `{"reply":"…"}`，最多两轮 |
 | 兼容 POST /api/v1/ai/daily-summary | `date` 为 YYYY-MM-DD，`records` 2–100 条，每条含 `recordTime` 与 `content` | 旧版契约：数组入参，沿用原 `COZE_DAILY_SUMMARY` 项目，原样返回日期与 `score` |
 | 新增 POST /api/v1/ai/daily-summary-v2 | 显式新路由。`date` 为 YYYY-MM-DD，`records` 1–100 条（仅 1 条时正文去除首尾空白后至少 15 个 Unicode 码点） | Sarah 2.0：对象入参含 `period`，独立 `COZE_DAILY_SUMMARY_V2` 项目，沿用下划线字段 |
 | 新增 POST /api/v1/ai/deep-analysis | `transcription` 和 `methodType` | `type` 与请求方法一致，返回客户端可直接解析的卡片 |
@@ -50,6 +50,30 @@ Sarah 沿用每周日北京时间 20:00 的定时来信和 `GET /sarah/letters`�
 - 旧 `/ai/daily-summary` 发给模型的是记录数组 `[{record_time, content}]`，不含 `period`，且至少两条记录；`/ai/daily-summary-v2` 发给模型的格式为 `{date, period, records: [{record_time, content}]}`，按请求时的北京时间在 20:00 从 `day` 切换到 `night`，午夜重置，允许单条。客户端响应字段沿用原命名。
 - `/records` 和 `/sync/push` 整体写入 `nvc` JSONB，读取和拉取同步变更时原样保留。更新时需携带完整对象。
 - 周信仅取当周有效记录，优先用情绪标签选图，无标签时参考正文，无匹配时随机选 1–20。没有跨周记忆注入。
+
+### 两轮追问的上下文
+
+第一轮可随原请求带上本条记录显示过的 `initialResponse`。第二轮再带上一组完整的 `previousExchange`，即使首轮回复由手机本地生成也使用实际展示的内容。示例仅使用虚构文本。
+
+```json
+{
+  "transcription": "开会时领导打断了我。",
+  "initialResponse": {
+    "comfort": "没能把话讲完，挺委屈吧。",
+    "narrative": "听起来你希望自己的意见能被听见。"
+  },
+  "previousExchange": {
+    "userText": "他答应过不会再这样。",
+    "sarahReply": "你更难过的是他没有守约吗？"
+  },
+  "userReply": "对，就是这件事。",
+  "round": 2
+}
+```
+
+- `comfort`、`narrative` 各自可选。两者和 `sarahReply` 各最多 2000 字符，`userText` 最多 12000 字符。上一轮问答必须成对传入。任一半包含屏蔽词时，两者都不转发。
+- 这些字段只随当前请求发送，不写入轮次表，也不参与计算轮次键。服务端仍为每次扣子调用生成新的会话 ID。缺省时兼容旧客户端。
+- 先更新 Comfort 2.0 的提示词和服务端，再发布客户端。旧服务端会拒绝新增字段。验收时确认第二轮能听懂“这件事”指失约，并且结束对话、不再提问。另开一条记录时不应出现前一条的内容。
 
 ## 趋势响应
 

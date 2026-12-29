@@ -53,6 +53,36 @@ class NvcPreferencesDto extends TranscriptionDto {
 
 export class NvcV2Dto extends NvcPreferencesDto {}
 
+class InitialResponseDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(2000)
+  comfort?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(2000)
+  narrative?: string;
+}
+
+class PreviousExchangeDto {
+  @ApiProperty()
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(12000)
+  userText!: string;
+
+  @ApiProperty()
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(2000)
+  sarahReply!: string;
+}
+
 export class SarahComfortDto extends NvcPreferencesDto {
   @ApiProperty()
   @IsString()
@@ -64,6 +94,20 @@ export class SarahComfortDto extends NvcPreferencesDto {
   @IsInt()
   @Min(1)
   round!: number;
+
+  @ApiPropertyOptional({ type: InitialResponseDto })
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => InitialResponseDto)
+  initialResponse?: InitialResponseDto;
+
+  @ApiPropertyOptional({ type: PreviousExchangeDto, description: '仅第二轮使用第一轮问答' })
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => PreviousExchangeDto)
+  previousExchange?: PreviousExchangeDto;
 }
 
 export class DeepDto extends TranscriptionDto {

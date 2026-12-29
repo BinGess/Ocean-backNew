@@ -4,7 +4,22 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AiIdentity } from './ai-access';
 import { SarahComfortDto } from './ai.dto';
 import { CozeClient } from './coze.client';
-import { comfortReply, crisisFlag, explicitCrisis, protection, sarahInput } from './sarah-response';
+import { comfortReply, crisisFlag, explicitCrisis, mentionsTopic, protection, sarahInput } from './sarah-response';
+
+// Context belongs to this request only. Never use it to identify or persist a conversation.
+function followUpContext(dto: SarahComfortDto, topics: string[]) {
+  const allowed = (value?: string) => value && !mentionsTopic(value, topics) ? value.trim() : undefined;
+  const comfort = allowed(dto.initialResponse?.comfort);
+  const narrative = allowed(dto.initialResponse?.narrative);
+  const previous = dto.round === 2 ? dto.previousExchange : undefined;
+  const userText = allowed(previous?.userText);
+  const sarahReply = allowed(previous?.sarahReply);
+  return {
+    ...(comfort || narrative ? { initialResponse: { comfort, narrative } } : {}),
+    // A partial exchange could make a reply look like it answered a different question.
+    ...(userText && sarahReply ? { previousExchange: { userText, sarahReply } } : {}),
+  };
+}
 
 @Injectable()
 export class SarahComfortService {
@@ -41,7 +56,7 @@ export class SarahComfortService {
       }
     }
 
-    const prompt = JSON.stringify({ ...input, userReply, round });
+    const prompt = JSON.stringify({ ...input, ...followUpContext(dto, topics), userReply, round });
     const result = await this.coze.run('SARAH_COMFORT', prompt, (data) => {
       const crisis = crisisFlag(data);
       const reply = crisis ? protection(topics) : comfortReply(data.reply, round === 2, topics);
