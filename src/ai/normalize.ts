@@ -57,6 +57,12 @@ export function nvcProtection(topics: string[] = []) {
   };
 }
 
+// Coze sometimes serializes absent suggestions as the literal string "null".
+function suggestionText(value: unknown): string | null {
+  const trimmed = text(value);
+  return trimmed?.toLowerCase() === 'null' ? null : trimmed;
+}
+
 // Sarah 2.0 NVC (explicit /ai/nvc-v2 route): legacy fields plus comfort, narrative and isCrisis.
 export function nvcV2(data: any, transcription: string, topics: string[] = []) {
   if (crisisFlag(data)) {
@@ -94,8 +100,10 @@ export function nvcV2(data: any, transcription: string, topics: string[] = []) {
     observation: observation ?? transcription,
     feelings,
     needs,
-    request: Array.isArray(requests) ? requests.map(text).filter(Boolean).join('\n') || null : text(requests),
-    insight: text(data.insight ?? data.洞察),
+    request: Array.isArray(requests)
+      ? requests.map(suggestionText).filter(Boolean).join('\n') || null
+      : suggestionText(requests),
+    insight: suggestionText(data.insight ?? data.洞察),
     recommendedMethod: method && Object.keys(methods).includes(method) ? method : null,
     analyzedAt: new Date().toISOString(),
   };

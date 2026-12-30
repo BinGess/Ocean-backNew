@@ -26,6 +26,25 @@ describe('Sarah safety and output boundaries', () => {
     expect(crisis.comfort).toContain('12356');
   });
 
+  it.each([
+    { request: 'null', insight: 'null' },
+    { request: ' NULL ', insight: ' Null ' },
+    { request: null, insight: null },
+    { requests: ['null', null, ' '], 洞察: 'null' },
+  ])('returns JSON null for empty NVC suggestions (%#)', (fields) => {
+    const result = nvcV2({ observation: '测试', ...fields }, '测试');
+    expect(result).toMatchObject({ request: null, insight: null });
+  });
+
+  it('drops null placeholders from request lists and preserves meaningful text', () => {
+    const result = nvcV2({
+      observation: '测试',
+      requests: [' 休息一下 ', 'Null', null, '散步'],
+      insight: ' 今天修好了 null 报错。 ',
+    }, '测试');
+    expect(result).toMatchObject({ request: '休息一下\n散步', insight: '今天修好了 null 报错。' });
+  });
+
   it('checks the final reply including fallbacks and signature', () => {
     const topics = ['前任', 'HR', 'Sarah', '我听见了'];
     expect(mentionsTopic('Ｈ r', topics)).toBe(true);
